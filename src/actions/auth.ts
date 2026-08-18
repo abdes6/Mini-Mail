@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword, setSession, clearSession } from "@/lib/auth";
 import { registerSchema, loginSchema } from "@/lib/validation";
@@ -29,9 +30,17 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   }
 
   const hashed = await hashPassword(password);
-  const user = await prisma.user.create({
-    data: { name, email, password: hashed },
-  });
+  let user;
+  try {
+    user = await prisma.user.create({
+      data: { name, email, password: hashed },
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { error: "该邮箱已注册" };
+    }
+    throw error;
+  }
 
   await setSession(user.id, user.role);
   redirect("/");

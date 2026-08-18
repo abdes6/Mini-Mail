@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, setSession } from "@/lib/auth";
 import { registerSchema } from "@/lib/validation";
@@ -27,7 +28,15 @@ export async function POST(request: Request) {
   }
 
   const hashed = await hashPassword(password);
-  const user = await prisma.user.create({ data: { name, email, password: hashed } });
+  let user;
+  try {
+    user = await prisma.user.create({ data: { name, email, password: hashed } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "该邮箱已注册" }, { status: 409 });
+    }
+    throw error;
+  }
 
   await setSession(user.id, user.role);
 
