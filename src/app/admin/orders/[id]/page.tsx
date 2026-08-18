@@ -6,10 +6,18 @@ import { StatusBadge } from "@/components/order/StatusBadge";
 import { updateOrderStatus } from "@/actions/admin";
 import { OrderStatus } from "@/lib/constants";
 
-const statuses = [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.CANCELLED] as const;
+const statuses = [
+  OrderStatus.PENDING,
+  OrderStatus.PAID,
+  OrderStatus.SHIPPED,
+  OrderStatus.COMPLETED,
+  OrderStatus.CANCELLED,
+] as const;
 const labels: Record<(typeof statuses)[number], string> = {
   PENDING: "待支付",
   PAID: "已支付",
+  SHIPPED: "已发货",
+  COMPLETED: "已完成",
   CANCELLED: "已取消",
 };
 

@@ -70,8 +70,8 @@ npx prisma studio        # 可视化查看数据库（可选）
 ### 关键业务流程
 
 - **下单**（`src/actions/order.ts` 的 `checkout`）在一个 Prisma `$transaction` 里：创建 `Order`(PENDING) + `OrderItem` 快照 → 扣库存 → 清空购物车。
-- **支付**：PENDING → PAID + 写 `paidAt`；**取消**（仅 PENDING）：→ CANCELLED + 回补库存。
-- 后台订单状态修改是手动覆盖，**不**改库存。
+- **状态流转**：PENDING → PAID（模拟支付，写 `paidAt`）→ SHIPPED → COMPLETED（后两级由后台推进）；**取消**（任意非 CANCELLED 状态）→ CANCELLED + 回补库存。
+- 后台订单状态修改是手动覆盖，**不**改库存；改回非 PAID 状态时清空 `paidAt`。
 
 <!-- BEGIN:nextjs-agent-rules -->
 

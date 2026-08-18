@@ -23,6 +23,7 @@ export default async function OrderDetailPage({
   if (!order || order.userId !== session.userId) notFound();
 
   const isPending = order.status === OrderStatus.PENDING;
+  const isCancelled = order.status === OrderStatus.CANCELLED;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -62,16 +63,18 @@ export default async function OrderDetailPage({
           <span className="text-lg font-semibold text-indigo-600">{formatPrice(order.total)}</span>
         </div>
 
-        {isPending && (
+        {!isCancelled && (
           <div className="mt-6 flex items-center gap-3">
-            <form action={payOrder.bind(null, order.id)}>
-              <button
-                type="submit"
-                className="rounded-md bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-              >
-                模拟支付
-              </button>
-            </form>
+            {isPending && (
+              <form action={payOrder.bind(null, order.id)}>
+                <button
+                  type="submit"
+                  className="rounded-md bg-indigo-600 px-6 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                >
+                  模拟支付
+                </button>
+              </form>
+            )}
             <form action={cancelOrder.bind(null, order.id)}>
               <button
                 type="submit"

@@ -1,6 +1,8 @@
 export const OrderStatus = {
   PENDING: "PENDING",
   PAID: "PAID",
+  SHIPPED: "SHIPPED",
+  COMPLETED: "COMPLETED",
   CANCELLED: "CANCELLED",
 } as const;
 
@@ -9,6 +11,8 @@ export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING: "待支付",
   PAID: "已支付",
+  SHIPPED: "已发货",
+  COMPLETED: "已完成",
   CANCELLED: "已取消",
 };
 
