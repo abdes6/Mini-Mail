@@ -1,11 +1,11 @@
 "use client";
 
 import { useActionState } from "react";
-import { addToCart, initialCartState } from "@/actions/cart";
+import { addToCart } from "@/actions/cart";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
 export function AddToCartButton({ productId, disabled }: { productId: string; disabled?: boolean }) {
-  const [state, formAction] = useActionState(addToCart, initialCartState);
+  const [state, formAction] = useActionState(addToCart, { ok: false });
 
   return (
     <div>

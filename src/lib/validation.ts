@@ -27,6 +27,15 @@ export const categorySchema = z.object({
   name: z.string().trim().min(1, "请输入分类名").max(50, "分类名过长"),
 });
 
+export const addToCartSchema = z.object({
+  productId: z.string().trim().min(1, "商品 ID 不能为空"),
+  quantity: z.coerce.number().int("数量必须为整数").min(1, "数量至少为 1").max(9999, "数量过大"),
+});
+
+export const updateCartQuantitySchema = z.object({
+  quantity: z.coerce.number().int("数量必须为整数"),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
