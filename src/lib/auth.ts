@@ -82,6 +82,12 @@ export async function requireAdmin(): Promise<Session> {
   return session;
 }
 
+export async function requireAdminApi(): Promise<Session | null> {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") return null;
+  return session;
+}
+
 export async function clearSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, "", {

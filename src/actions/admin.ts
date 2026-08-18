@@ -2,26 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { productSchema, categorySchema } from "@/lib/validation";
-import { slugify } from "@/lib/utils";
-import { OrderStatus } from "@/lib/constants";
+import {
+  createProduct as createProductService,
+  updateProduct as updateProductService,
+  deleteProduct as deleteProductService,
+  createCategory as createCategoryService,
+  deleteCategory as deleteCategoryService,
+  updateOrderStatus as updateOrderStatusService,
+} from "@/lib/admin-service";
 
 export type AdminFormState = {
   error?: string;
   fieldErrors?: Record<string, string[] | undefined>;
 };
-
-async function uniqueSlug(name: string): Promise<string> {
-  const base = slugify(name) || "category";
-  let slug = base;
-  let i = 1;
-  while (await prisma.category.findUnique({ where: { slug } })) {
-    slug = `${base}-${i++}`;
-  }
-  return slug;
-}
 
 function productData(formData: FormData) {
   return productSchema.safeParse({
@@ -45,18 +40,10 @@ export async function createProduct(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
-  const { name, description, price, stock, imageUrl, categoryId } = parsed.data;
-
-  await prisma.product.create({
-    data: {
-      name,
-      description,
-      price: Math.round(price * 100),
-      stock,
-      imageUrl: imageUrl || `https://picsum.photos/seed/${encodeURIComponent(name)}/600/400`,
-      categoryId: categoryId || null,
-    },
-  });
+  const result = await createProductService(parsed.data);
+  if (!result.ok) {
+    return { error: result.error };
+  }
 
   revalidatePath("/admin/products");
   revalidatePath("/products");
@@ -75,19 +62,10 @@ export async function updateProduct(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
-  const { name, description, price, stock, imageUrl, categoryId } = parsed.data;
-
-  await prisma.product.update({
-    where: { id: productId },
-    data: {
-      name,
-      description,
-      price: Math.round(price * 100),
-      stock,
-      imageUrl: imageUrl || `https://picsum.photos/seed/${encodeURIComponent(name)}/600/400`,
-      categoryId: categoryId || null,
-    },
-  });
+  const result = await updateProductService(productId, parsed.data);
+  if (!result.ok) {
+    return { error: result.error };
+  }
 
   revalidatePath("/admin/products");
   revalidatePath("/products");
@@ -96,7 +74,7 @@ export async function updateProduct(
 
 export async function deleteProduct(productId: string): Promise<void> {
   await requireAdmin();
-  await prisma.product.delete({ where: { id: productId } });
+  await deleteProductService(productId);
   revalidatePath("/admin/products");
   revalidatePath("/products");
 }
@@ -112,15 +90,10 @@ export async function createCategory(
     return { fieldErrors: parsed.error.flatten().fieldErrors };
   }
 
-  const name = parsed.data.name;
-  const existing = await prisma.category.findUnique({ where: { name } });
-  if (existing) {
-    return { error: "该分类已存在" };
+  const result = await createCategoryService(parsed.data.name);
+  if (!result.ok) {
+    return { error: result.error };
   }
-
-  await prisma.category.create({
-    data: { name, slug: await uniqueSlug(name) },
-  });
 
   revalidatePath("/admin/categories");
   revalidatePath("/products");
@@ -129,23 +102,12 @@ export async function createCategory(
 
 export async function deleteCategory(categoryId: string): Promise<void> {
   await requireAdmin();
-  await prisma.category.delete({ where: { id: categoryId } });
+  await deleteCategoryService(categoryId);
   revalidatePath("/admin/categories");
 }
 
 export async function updateOrderStatus(orderId: string, status: string): Promise<void> {
   await requireAdmin();
-
-  const valid = [OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.CANCELLED] as string[];
-  if (!valid.includes(status)) return;
-
-  await prisma.order.update({
-    where: { id: orderId },
-    data: {
-      status,
-      ...(status === OrderStatus.PAID ? { paidAt: new Date() } : {}),
-    },
-  });
-
+  await updateOrderStatusService(orderId, status);
   revalidatePath("/admin/orders");
 }
