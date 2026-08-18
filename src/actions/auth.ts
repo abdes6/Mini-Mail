@@ -2,8 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/password";
-import { createSession, clearSession } from "@/lib/auth";
+import { hashPassword, verifyPassword, setSession, clearSession } from "@/lib/auth";
 import { registerSchema, loginSchema } from "@/lib/validation";
 
 export type AuthState = {
@@ -34,7 +33,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
     data: { name, email, password: hashed },
   });
 
-  await createSession(user.id, user.role);
+  await setSession(user.id, user.role);
   redirect("/");
 }
 
@@ -55,7 +54,7 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
     return { error: "邮箱或密码错误" };
   }
 
-  await createSession(user.id, user.role);
+  await setSession(user.id, user.role);
   redirect("/");
 }
 

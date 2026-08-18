@@ -43,8 +43,7 @@ npx prisma studio        # 可视化查看数据库（可选）
 
 ### 认证（自建 Session，无第三方库）
 
-- `src/lib/auth.ts`：jose HS256 JWT 存 httpOnly cookie（`session`，7 天）。`getSession()` 用 React `cache()` 包裹（单请求只解析一次）；`requireUser()` / `requireAdmin()` 是 redirect 守卫。
-- `src/lib/password.ts`：bcryptjs 哈希/校验。
+- `src/lib/auth.ts`：自建会话全套。`hashPassword`/`verifyPassword`（bcryptjs 哈希/校验）；`setSession` 用 jose HS256 JWT 写 httpOnly cookie（`session`，7 天）；`getSession()` 用 React `cache()` 包裹；`getCurrentUser()` 查库返回用户（不含密码）；`requireUser()` / `requireAdmin()` 是 redirect 守卫。
 - **路由保护靠 server component/layout 里调守卫**，例如 `src/app/admin/layout.tsx` 调 `requireAdmin()`。没有 `proxy.ts` / middleware。
 - 种子管理员：`admin@example.com` / `admin123`（仅演示）。
 
@@ -73,3 +72,13 @@ npx prisma studio        # 可视化查看数据库（可选）
 - **下单**（`src/actions/order.ts` 的 `checkout`）在一个 Prisma `$transaction` 里：创建 `Order`(PENDING) + `OrderItem` 快照 → 扣库存 → 清空购物车。
 - **支付**：PENDING → PAID + 写 `paidAt`；**取消**（仅 PENDING）：→ CANCELLED + 回补库存。
 - 后台订单状态修改是手动覆盖，**不**改库存。
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

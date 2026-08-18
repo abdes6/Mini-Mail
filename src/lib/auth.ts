@@ -1,7 +1,9 @@
+import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
 
 const SESSION_COOKIE = "session";
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -17,7 +19,15 @@ export type Session = {
   role: string;
 };
 
-export async function createSession(userId: string, role: string): Promise<void> {
+export async function hashPassword(plain: string): Promise<string> {
+  return bcrypt.hash(plain, 10);
+}
+
+export async function verifyPassword(plain: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(plain, hash);
+}
+
+export async function setSession(userId: string, role: string): Promise<void> {
   const token = await new SignJWT({ role })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
@@ -48,6 +58,16 @@ export const getSession = cache(async (): Promise<Session | null> => {
     return null;
   }
 });
+
+export async function getCurrentUser() {
+  const session = await getSession();
+  if (!session) return null;
+
+  return prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { id: true, email: true, name: true, role: true, createdAt: true },
+  });
+}
 
 export async function requireUser(): Promise<Session> {
   const session = await getSession();

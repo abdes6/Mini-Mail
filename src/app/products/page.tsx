@@ -1,37 +1,30 @@
 import Link from "next/link";
-import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { cn } from "@/lib/utils";
+import { buildProductWhere, PRODUCTS_PAGE_SIZE } from "@/lib/product-query";
 
 type SearchParams = Promise<{ q?: string; category?: string; page?: string }>;
-const PAGE_SIZE = 12;
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const { q, category, page } = await searchParams;
   const pageNum = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
-  const where: Prisma.ProductWhereInput = {};
-  if (q) {
-    where.OR = [{ name: { contains: q } }, { description: { contains: q } }];
-  }
-  if (category) {
-    where.category = { slug: category };
-  }
+  const where = buildProductWhere(q ?? "", category ?? "");
 
   const [products, total, categories] = await Promise.all([
     prisma.product.findMany({
       where,
       include: { category: true },
       orderBy: { createdAt: "desc" },
-      skip: (pageNum - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (pageNum - 1) * PRODUCTS_PAGE_SIZE,
+      take: PRODUCTS_PAGE_SIZE,
     }),
     prisma.product.count({ where }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
 
   const title = q
     ? `搜索「${q}」`
