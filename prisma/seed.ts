@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { PRODUCT_IMAGE_DIR } from "../src/lib/constants";
 
 const prisma = new PrismaClient();
 
@@ -51,7 +52,7 @@ async function main() {
   }
 
   for (const p of products) {
-    const imageUrl = `https://picsum.photos/seed/${p.id}/600/400`;
+    const imageUrl = `${PRODUCT_IMAGE_DIR}/${p.id}.svg`;
     await prisma.product.upsert({
       where: { id: p.id },
       update: {},
@@ -64,6 +65,10 @@ async function main() {
         imageUrl,
         category: { connect: { slug: p.category } },
       },
+    });
+    await prisma.product.updateMany({
+      where: { id: p.id, imageUrl: { startsWith: "https://picsum.photos" } },
+      data: { imageUrl },
     });
   }
 

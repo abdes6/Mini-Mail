@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE4E6" />
+      <stop offset="100%" stop-color="#FECDD3" />
+    </linearGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B45309" />
+      <stop offset="100%" stop-color="#92400E" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="32" fill="url(#bg)" />
+  <ellipse cx="300" cy="505" rx="200" ry="26" fill="rgba(0,0,0,0.08)" />
+  <circle cx="300" cy="300" r="180" fill="#FFFFFF" />
+  <g>
+    <ellipse cx="432" cy="232" rx="22" ry="14" fill="#78350F" transform="rotate(-22 432 232)" />
+    <path d="M424 226 Q432 232 424 238" stroke="#B45309" stroke-width="4" fill="none" stroke-linecap="round" />
+    <circle cx="426" cy="228" r="3.5" fill="#1E293B" />
+    <circle cx="438" cy="228" r="3.5" fill="#1E293B" />
+    <path d="M430 236 Q432 238 434 236" stroke="#1E293B" stroke-width="2.5" fill="none" stroke-linecap="round" />
+  </g>
+  <rect x="168" y="250" width="264" height="200" rx="20" fill="url(#bag)" />
+  <rect x="168" y="250" width="264" height="30" rx="12" fill="#92400E" />
+  <line x1="192" y1="266" x2="408" y2="266" stroke="#FDE68A" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round" />
+  <rect x="218" y="290" width="164" height="86" rx="10" fill="#FFFFFF" />
+  <text x="300" y="332" font-family="sans-serif" font-size="30" font-weight="bold" fill="#92400E" text-anchor="middle">COFFEE</text>
+  <text x="300" y="360" font-family="sans-serif" font-size="17" fill="#B45309" text-anchor="middle">精品咖啡豆 500g</text>
+  <circle cx="278" cy="402" r="17" fill="#1E293B" />
+  <circle cx="272" cy="396" r="6" fill="#FFFFFF" />
+  <circle cx="322" cy="402" r="17" fill="#1E293B" />
+  <circle cx="316" cy="396" r="6" fill="#FFFFFF" />
+  <path d="M292 412 Q300 421 308 412" stroke="#1E293B" stroke-width="7" fill="none" stroke-linecap="round" />
+  <ellipse cx="252" cy="420" rx="12" ry="7" fill="#FCA5A5" opacity="0.8" />
+  <ellipse cx="348" cy="420" rx="12" ry="7" fill="#FCA5A5" opacity="0.8" />
+  <ellipse cx="196" cy="482" rx="20" ry="13" fill="#78350F" transform="rotate(-18 196 482)" />
+  <path d="M188 476 Q196 482 190 488" stroke="#B45309" stroke-width="4" fill="none" stroke-linecap="round" />
+  <ellipse cx="244" cy="492" rx="18" ry="12" fill="#92400E" transform="rotate(14 244 492)" />
+  <path d="M238 487 Q244 492 240 497" stroke="#B45309" stroke-width="4" fill="none" stroke-linecap="round" />
+  <ellipse cx="356" cy="492" rx="18" ry="12" fill="#92400E" transform="rotate(-12 356 492)" />
+  <path d="M350 487 Q356 492 352 497" stroke="#B45309" stroke-width="4" fill="none" stroke-linecap="round" />
+  <ellipse cx="404" cy="482" rx="20" ry="13" fill="#78350F" transform="rotate(18 404 482)" />
+  <path d="M396 476 Q404 482 398 488" stroke="#B45309" stroke-width="4" fill="none" stroke-linecap="round" />
+</svg>

@@ -1,13 +1,42 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, parsePage } from "@/lib/utils";
+import { Pagination } from "@/components/ui/Pagination";
 import { deleteProduct } from "@/actions/admin";
 
-export default async function AdminProductsPage() {
+const PAGE_SIZE = 10;
+
+type SearchParams = Promise<{ category?: string; page?: string }>;
+
+export default async function AdminProductsPage({ searchParams }: { searchParams: SearchParams }) {
+  const { category, page } = await searchParams;
+
+  const where = category ? { categoryId: category } : {};
+
+  const pageNum = parsePage(page);
+  const [total, categories] = await Promise.all([
+    prisma.product.count({ where }),
+    prisma.category.findMany({ orderBy: { name: "asc" } }),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(pageNum, totalPages);
+
   const products = await prisma.product.findMany({
+    where,
     include: { category: true },
     orderBy: { createdAt: "desc" },
+    skip: (currentPage - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
   });
+
+  function pageHref(p: number) {
+    const params = new URLSearchParams();
+    if (category) params.set("category", category);
+    if (p > 1) params.set("page", String(p));
+    const s = params.toString();
+    return s ? `/admin/products?${s}` : "/admin/products";
+  }
 
   return (
     <div>
@@ -20,6 +49,27 @@ export default async function AdminProductsPage() {
           新增商品
         </Link>
       </div>
+
+      <form method="get" className="mb-4 flex items-center gap-2">
+        <select
+          name="category"
+          defaultValue={category ?? ""}
+          className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+        >
+          <option value="">全部分类</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700"
+        >
+          筛选
+        </button>
+      </form>
 
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <table className="w-full text-sm">
@@ -71,6 +121,13 @@ export default async function AdminProductsPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageHref={pageHref}
+        className="mt-6"
+      />
     </div>
   );
 }

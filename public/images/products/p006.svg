@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EDE9FE" />
+      <stop offset="100%" stop-color="#C4B5FD" />
+    </linearGradient>
+    <linearGradient id="jeans" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="32" fill="url(#bg)" />
+  <ellipse cx="300" cy="520" rx="180" ry="24" fill="rgba(0,0,0,0.08)" />
+  <circle cx="300" cy="300" r="180" fill="#FFFFFF" />
+  <path d="M170 175 L430 175 L430 220 L385 220 L385 470 L320 470 L320 240 L280 240 L280 470 L215 470 L215 220 L170 220 Z" fill="url(#jeans)" stroke="#6366F1" stroke-width="14" stroke-linejoin="round" />
+  <rect x="185" y="175" width="230" height="48" rx="10" fill="#4F46E5" />
+  <circle cx="300" cy="196" r="13" fill="#FBBF24" />
+  <rect x="296" y="200" width="8" height="22" rx="4" fill="#FDE68A" />
+  <path d="M225 262 Q215 305 225 350" stroke="#EEF2FF" stroke-width="6" fill="none" stroke-linecap="round" />
+  <path d="M375 262 Q385 305 375 350" stroke="#EEF2FF" stroke-width="6" fill="none" stroke-linecap="round" />
+  <circle cx="300" cy="318" r="58" fill="#FFFFFF" stroke="#EEF2FF" stroke-width="6" stroke-dasharray="8 7" />
+  <circle cx="280" cy="308" r="17" fill="#1E293B" />
+  <circle cx="274" cy="302" r="6" fill="#FFFFFF" />
+  <circle cx="320" cy="308" r="17" fill="#1E293B" />
+  <circle cx="314" cy="302" r="6" fill="#FFFFFF" />
+  <path d="M288 338 Q300 348 312 338" stroke="#1E293B" stroke-width="7" fill="none" stroke-linecap="round" />
+  <ellipse cx="256" cy="338" rx="13" ry="8" fill="#FCA5A5" opacity="0.7" />
+  <ellipse cx="344" cy="338" rx="13" ry="8" fill="#FCA5A5" opacity="0.7" />
+</svg>

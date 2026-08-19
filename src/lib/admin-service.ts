@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { ProductInput } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
-import { OrderStatus } from "@/lib/constants";
+import { OrderStatus, PRODUCT_PLACEHOLDER_IMAGE } from "@/lib/constants";
 
 export type AdminServiceResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -15,8 +15,8 @@ async function uniqueSlug(name: string): Promise<string> {
   return slug;
 }
 
-function productImageUrl(name: string, imageUrl: string): string {
-  return imageUrl || `https://picsum.photos/seed/${encodeURIComponent(name)}/600/400`;
+function productImageUrl(imageUrl: string): string {
+  return imageUrl || PRODUCT_PLACEHOLDER_IMAGE;
 }
 
 export function listProducts() {
@@ -37,7 +37,7 @@ export async function createProduct(
       description,
       price: Math.round(price * 100),
       stock,
-      imageUrl: productImageUrl(name, imageUrl),
+      imageUrl: productImageUrl(imageUrl),
       categoryId: categoryId || null,
     },
   });
@@ -63,7 +63,7 @@ export async function updateProduct(
       description,
       price: Math.round(price * 100),
       stock,
-      imageUrl: productImageUrl(name, imageUrl),
+      imageUrl: productImageUrl(imageUrl),
       categoryId: categoryId || null,
     },
   });

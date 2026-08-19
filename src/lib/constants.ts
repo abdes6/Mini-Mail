@@ -22,3 +22,6 @@ export const Role = {
 } as const;
 
 export type Role = (typeof Role)[keyof typeof Role];
+
+export const PRODUCT_IMAGE_DIR = "/images/products";
+export const PRODUCT_PLACEHOLDER_IMAGE = `${PRODUCT_IMAGE_DIR}/placeholder.svg`;

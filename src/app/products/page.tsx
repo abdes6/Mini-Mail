@@ -1,30 +1,33 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { cn } from "@/lib/utils";
+import { Pagination } from "@/components/ui/Pagination";
+import { cn, parsePage } from "@/lib/utils";
 import { buildProductWhere, PRODUCTS_PAGE_SIZE } from "@/lib/product-query";
 
 type SearchParams = Promise<{ q?: string; category?: string; page?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const { q, category, page } = await searchParams;
-  const pageNum = Math.max(1, Number.parseInt(page ?? "1", 10) || 1);
 
   const where = buildProductWhere(q ?? "", category ?? "");
 
-  const [products, total, categories] = await Promise.all([
-    prisma.product.findMany({
-      where,
-      include: { category: true },
-      orderBy: { createdAt: "desc" },
-      skip: (pageNum - 1) * PRODUCTS_PAGE_SIZE,
-      take: PRODUCTS_PAGE_SIZE,
-    }),
+  const pageNum = parsePage(page);
+  const [total, categories] = await Promise.all([
     prisma.product.count({ where }),
     prisma.category.findMany({ orderBy: { name: "asc" } }),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PRODUCTS_PAGE_SIZE));
+  const currentPage = Math.min(pageNum, totalPages);
+
+  const products = await prisma.product.findMany({
+    where,
+    include: { category: true },
+    orderBy: { createdAt: "desc" },
+    skip: (currentPage - 1) * PRODUCTS_PAGE_SIZE,
+    take: PRODUCTS_PAGE_SIZE,
+  });
 
   const title = q
     ? `搜索「${q}」`
@@ -85,24 +88,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
       <ProductGrid products={products} />
 
-      {totalPages > 1 && (
-        <div className="mt-8 flex items-center justify-center gap-2">
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-            <Link
-              key={p}
-              href={pageHref(p)}
-              className={cn(
-                "rounded-md border px-3 py-1.5 text-sm",
-                p === pageNum
-                  ? "border-indigo-600 bg-indigo-600 text-white"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-indigo-500"
-              )}
-            >
-              {p}
-            </Link>
-          ))}
-        </div>
-      )}
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        pageHref={pageHref}
+        className="mt-8"
+      />
     </div>
   );
 }

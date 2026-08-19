@@ -19,7 +19,7 @@ export const productSchema = z.object({
   imageUrl: z
     .string()
     .trim()
-    .refine((v) => v === "" || /^https?:\/\/.+/.test(v), "图片 URL 格式不正确"),
+    .refine((v) => v === "" || /^(\/|https?:\/\/)/.test(v), "图片 URL 格式不正确"),
   categoryId: z.string().optional().nullable(),
 });
 
