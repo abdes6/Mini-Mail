@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-export const PRODUCTS_PAGE_SIZE = 9;
+export const PRODUCTS_PAGE_SIZE = 8;
 
 export function buildProductWhere(search: string, category: string): Prisma.ProductWhereInput {
   const where: Prisma.ProductWhereInput = {};
